@@ -60,6 +60,7 @@ namespace Sierpien80
         static readonly List<XRDisplaySubsystem> displays = new List<XRDisplaySubsystem>();
         static bool originSet;
         static bool headSeen;
+        static bool firstPose;
         static Vector3 lastHeadLocal;
 
         static InputAction Act(string name, string binding, string type)
@@ -198,10 +199,19 @@ namespace Sierpien80
                 }
             }
             RealEyeHeight = Head.localPosition.y;
-            // Skok położenia głowy o ponad pół metra w jednej klatce to zmiana punktu odniesienia.
-            if (headSeen && (Head.localPosition - lastHeadLocal).sqrMagnitude > 0.25f && lastHeadLocal != Vector3.zero)
+            if (headSeen)
             {
-                Recentered = true;
+                if (!firstPose)
+                {
+                    // Pierwsza poza z gogli: scena ustawia gracza od nowa, bo start liczył z wartości domyślnych.
+                    firstPose = true;
+                    Recentered = true;
+                }
+                else if ((Head.localPosition - lastHeadLocal).sqrMagnitude > 0.25f)
+                {
+                    // Skok położenia głowy o ponad pół metra w jednej klatce to zmiana punktu odniesienia.
+                    Recentered = true;
+                }
             }
             lastHeadLocal = Head.localPosition;
         }
