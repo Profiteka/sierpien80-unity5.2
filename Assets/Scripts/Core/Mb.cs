@@ -643,11 +643,13 @@ namespace Sierpien80
             var stamp = new int[V.Count];
             var remap = new int[V.Count];
             int pass = 0;
+            // Jedna robocza siatka dla wszystkich części: bez nowych dużych list przy każdej z nich.
+            var part = new Mb();
+            part.Figure = Figure;
             foreach (var pair in groups)
             {
                 pass++;
-                var part = new Mb();
-                part.Figure = Figure;
+                part.Clear();
                 List<int> tris = pair.Value;
                 for (int k = 0; k < tris.Count; k++)
                 {

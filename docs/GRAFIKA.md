@@ -38,7 +38,10 @@ Dodatkowo obraz przechodzi przez krzywą filmową i lekką korektę barw (spłow
 
 - Postacie są rysowane grupami (instancjami), a ich ruch liczy karta graficzna: `Assets/Scripts/Core/Figures.cs`, `S80Figure.shader`.
 - Lampy przy bramie są liczone w wierzchołkach (do 12 lamp), nie w każdym pikselu.
-- Gdy gogle nie nadążają, aplikacja sama obniża jakość stopniami: najpierw zasięg i liczbę kaskad cienia, potem rozdzielczość obrazu, wygładzanie krawędzi, na końcu wyłącza cień słońca: `Assets/Scripts/Core/App.cs` (`TickQuality`).
+- Duże siatki (stocznia, plac, nabrzeże, dalsza zabudowa) są dzielone na części według kratki, więc kamera i każda kaskada cienia rysują tylko to, co obejmują: `Assets/Scripts/Core/Mb.cs` (`ToChunks`).
+- Dalekie postacie są rysowane jako proste sylwetki (około 100 trójkątów zamiast około 500): `Assets/Scripts/Core/Figures.cs` (`DistantFrom`).
+- Gdy gogle nie nadążają, aplikacja sama obniża jakość stopniami: najpierw zasięg i liczbę kaskad cienia, potem rozdzielczość obrazu, wygładzanie krawędzi, na końcu wyłącza cień słońca: `Assets/Scripts/Core/App.cs` (`TickQuality`). Liczbę takich obniżeń pokazuje plansza końcowa sceny.
+- Błąd w scenie nie zostawia czarnego ekranu: opis błędu pojawia się na planszy przed graczem: `Assets/Scripts/Core/App.cs` (`ShowErrors`).
 
 ## Stan sprawdzenia
 

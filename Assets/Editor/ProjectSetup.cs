@@ -183,6 +183,11 @@ namespace Sierpien80.EditorTools
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
                 log.AppendLine("Orientacja: pozioma lewa.");
             }
+            if (PlayerSettings.GetApplicationIdentifier(android) != "pl.sierpien80.demo")
+            {
+                PlayerSettings.SetApplicationIdentifier(android, "pl.sierpien80.demo");
+                log.AppendLine("Nazwa pakietu: pl.sierpien80.demo.");
+            }
             var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             if (apis == null || apis.Length != 1 || apis[0] != GraphicsDeviceType.Vulkan)
             {
