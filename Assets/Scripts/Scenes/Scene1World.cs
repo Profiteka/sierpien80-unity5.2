@@ -20,7 +20,7 @@ namespace Sierpien80
         // ---------- żuraw ----------
 
         /// <summary>Kratownica o czterech pasach między dwoma przekrojami prostokątnymi.</summary>
-        static void Lattice(Mb mb, Vector3 a, Vector3 b, Vector3 side, Vector3 up, float wa, float ha, float wb, float hb, int bays, float chord, float brace)
+        internal static void Lattice(Mb mb, Vector3 a, Vector3 b, Vector3 side, Vector3 up, float wa, float ha, float wb, float hb, int bays, float chord, float brace)
         {
             var ca = new Vector3[4];
             var cb = new Vector3[4];
@@ -56,7 +56,7 @@ namespace Sierpien80
         }
 
         /// <summary>Brama żurawia na szynach i wieża do poziomu obrotnicy.</summary>
-        static void CraneBase(Mb mb, float topY, int paint)
+        internal static void CraneBase(Mb mb, float topY, int paint)
         {
             mb.Mat(L.Paint, paint);
             float half = 5f;
@@ -94,7 +94,7 @@ namespace Sierpien80
         }
 
         /// <summary>Część obrotowa żurawia bez wysięgnika: maszynownia, przeciwwaga, kozioł, kabina z zewnątrz.</summary>
-        static void CraneTop(Mb mb, float floorY, int paint, bool withCabinShell)
+        internal static void CraneTop(Mb mb, float floorY, int paint, bool withCabinShell)
         {
             mb.Mat(L.Paint, paint);
             mb.Box(new Vector3(0f, floorY - 0.15f, -2.2f), new Vector3(5.6f, 0.5f, 10.5f), 0.1f);
@@ -124,7 +124,7 @@ namespace Sierpien80
         }
 
         /// <summary>Wysięgnik kratowy wzdłuż osi +Z, od przegubu w początku układu.</summary>
-        static void Boom(Mb mb, float length, int paint)
+        internal static void Boom(Mb mb, float length, int paint)
         {
             mb.Mat(L.Paint, paint);
             Lattice(mb, new Vector3(0f, 0f, 0.4f), new Vector3(0f, 0f, length), Vector3.right, Vector3.up, 1.5f, 1.5f, 0.55f, 0.6f, 20, 0.085f, 0.04f);
@@ -134,7 +134,7 @@ namespace Sierpien80
             mb.Box(new Vector3(0f, -0.55f, 0.5f * length), new Vector3(0.5f, 0.05f, length - 2f));
         }
 
-        void BuildOtherCrane(Mb mb, float x, float z, float slew, float reach, int paint)
+        internal static void BuildOtherCrane(Mb mb, float x, float z, float slew, float reach, int paint)
         {
             float floorY = 31.2f;
             mb.Push(new Vector3(x, 0f, z), 0f);
@@ -157,7 +157,7 @@ namespace Sierpien80
         // ---------- zabudowa ----------
 
         /// <summary>Hala: mury z cegły, dach dwuspadowy z papą, pasy okien, wrota. Dłuższy bok wzdłuż osi Z.</summary>
-        static void Hall(Mb mb, Vector3 centre, float width, float length, float wall, float yaw, int brick, System.Random rng, bool windowsLit)
+        internal static void Hall(Mb mb, Vector3 centre, float width, float length, float wall, float yaw, int brick, System.Random rng, bool windowsLit)
         {
             mb.Push(centre, yaw);
             mb.Mat(L.Brick, brick);
@@ -329,7 +329,7 @@ namespace Sierpien80
         }
 
         /// <summary>Sylwetki dalekiej zabudowy: bloki, hale, kominy, wieże. Bez szczegółów, rozmyte mgłą.</summary>
-        static void Skyline(Mb mb, Vector3 from, Vector3 to, int count, float minH, float maxH, System.Random rng, bool chimneys)
+        internal static void Skyline(Mb mb, Vector3 from, Vector3 to, int count, float minH, float maxH, System.Random rng, bool chimneys)
         {
             for (int i = 0; i < count; i++)
             {

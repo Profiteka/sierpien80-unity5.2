@@ -49,6 +49,7 @@ namespace Sierpien80
         float hookAccel;
         bool placed;
         float settle;
+        float settleFrom;
         bool assist;
         bool watch;
 
@@ -551,7 +552,9 @@ namespace Sierpien80
             }
             else
             {
-                // Po odłożeniu: zawiesia zdjęte, hak idzie w górę razem z liną.
+                // Po odłożeniu: sekcja siada na podporach, zawiesia zdjęte, hak idzie w górę razem z liną.
+                Vector3 lp = load.position;
+                load.position = new Vector3(lp.x, Mathf.Lerp(settleFrom, SupportTop, Mathf.SmoothStep(0f, 1f, settle * 2.5f)), lp.z);
                 hookY = Mathf.Max(hook + h + 3f + 1.05f, SupportTop + h + 1.5f + settle * 4f);
             }
             hookBlock.position = new Vector3(hang.x, hookY, hang.z);
@@ -590,15 +593,15 @@ namespace Sierpien80
             if (err <= tol && hook <= SupportTop + 1.6f && still && released)
             {
                 placed = true;
+                settleFrom = hook;
                 slings.SetActive(false);
-                Vector3 p = load.position;
-                load.position = new Vector3(p.x, SupportTop, p.z);
                 Sfx.Shot(Sfx.Clang(2), load.position, 0.9f, 0.6f);
                 Rig.Pulse(Rig.Left, 0.7f, 0.12f);
                 Rig.Pulse(Rig.Right, 0.7f, 0.12f);
                 ShowHint(null);
-                DestroyPanel(ref hintPanel);
-                hintPanel = SceneKit.Hint(ui["odlozono"].S, " ", 0.6f);
+                hintPanel = new Panel(0.56f, false, 0.03f);
+                hintPanel.Text(ui["odlozono"].S, 0.036f, Ui.Accent, Ui.Bold);
+                hintPanel.Finish();
                 PlaceHint();
                 noteTime = 2.5f;
             }
@@ -704,8 +707,8 @@ namespace Sierpien80
                 // Po ponownym wyśrodkowaniu gogli gracz wraca na fotel, na tę samą wysokość.
                 Rig.Place(cabin, new Vector3(0f, SeatedEye, 0f), 0f);
             }
-            bool play = stage != "gotowosc" && stage != "S1-5";
-            TickLevers(dt, play && !watch && !App.I.Fading);
+            bool play = stage == "S1-1" || stage == "S1-2" || stage == "S1-3";
+            TickLevers(dt, play && !watch);
             UpdateCrane(dt);
             TickPeople(dt);
             TickSound(dt);
@@ -764,7 +767,10 @@ namespace Sierpien80
                 case "S1-2":
                 {
                     CheckPlaced(dt);
-                    TickHelp(dt, "L1-02");
+                    if (!placed)
+                    {
+                        TickHelp(dt, "L1-02");
+                    }
                     float half = (layout["ladunek"]["start"]["kierunek"].F + layout["ladunek"]["cel"]["kierunek"].F) * 0.5f;
                     if ((slew >= half || stageTime > 60f || placed) && !Narrator.Busy)
                     {
