@@ -46,4 +46,6 @@ Dodatkowo obraz przechodzi przez krzywą filmową i lekką korektę barw (spłow
 ## Stan sprawdzenia
 
 - Skrypty skompilowano poza edytorem z bibliotekami Unity 6000.7.1f1. Shadery sprawdzono osobnym kompilatorem HLSL z biblioteką URP 17.7, także w trybie rysowania obu oczu naraz.
+- Całą grę przeprowadzono poza edytorem na zastępczym silniku, który wykonuje skrypty gry, ale nie rysuje obrazu: obie sceny bez działań gracza i z działaniami, przerwanie przyciskiem B, brak kontrolerów, utrata śledzenia gogli. Przebieg bez błędów programu; każda scena dochodzi do planszy końcowej.
+- W tej próbie znaleziono i usunięto dwa źródła przycięć: przygotowanie dźwięków tłumu w chwili wyjścia ludzi (scena 1) oraz zużycie pamięci przy każdym ruchu palców.
 - Wygląd, ułożenie dłoni względem kontrolerów i płynność wymagają sprawdzenia w goglach.
