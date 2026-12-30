@@ -624,7 +624,8 @@ namespace Sierpien80
         void PlaceHint()
         {
             hintPanel.Root.SetParent(cabin, false);
-            hintPanel.Root.localPosition = new Vector3(-0.42f, 1.02f, 1.12f);
+            // Wysokość dobrana tak, żeby dolna krawędź planszy nie zachodziła na napisy lektora.
+            hintPanel.Root.localPosition = new Vector3(-0.42f, 1.06f, 1.12f);
             hintPanel.Root.localRotation = Quaternion.Euler(8f, -20f, 0f);
         }
 
@@ -707,7 +708,7 @@ namespace Sierpien80
             learnProgress = learnPanel.Text(n["postep"].S.Replace("{ile}", "0"), 0.03f, Ui.Cream, Ui.Bold);
             learnPanel.Finish();
             learnPanel.Root.SetParent(cabin, false);
-            learnPanel.Root.localPosition = new Vector3(-0.42f, 1.02f, 1.12f);
+            learnPanel.Root.localPosition = new Vector3(-0.42f, 1.06f, 1.12f);
             learnPanel.Root.localRotation = Quaternion.Euler(8f, -20f, 0f);
         }
 
