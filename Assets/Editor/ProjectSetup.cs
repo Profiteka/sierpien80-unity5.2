@@ -37,6 +37,9 @@ namespace Sierpien80.EditorTools
         };
 
         static int attempts;
+        static bool xrReadyAtBuild = true;
+        const string XRWarning = "Uwaga: ustawień XR nie udało się uzupełnić do końca. Aplikacja może uruchomić się w goglach jako płaskie okno. " +
+                                 "Zamknij Unity, otwórz projekt ponownie i zbuduj jeszcze raz.";
 
         static ProjectSetup()
         {
@@ -86,7 +89,8 @@ namespace Sierpien80.EditorTools
         {
             string summary;
             bool ok = Build(false, out summary);
-            EditorUtility.DisplayDialog("Sierpień 80", (ok ? "Plik APK jest gotowy: " + ApkPath : "Budowanie nie powiodło się.") + "\n\n" + summary, "OK");
+            EditorUtility.DisplayDialog("Sierpień 80", (ok ? "Plik APK jest gotowy: " + ApkPath : "Budowanie nie powiodło się.") +
+                                        (ok && !xrReadyAtBuild ? "\n\n" + XRWarning : "") + "\n\n" + summary, "OK");
         }
 
         [MenuItem("Sierpień 80/3. Zbuduj i uruchom na goglach")]
@@ -97,6 +101,10 @@ namespace Sierpien80.EditorTools
             if (!ok)
             {
                 EditorUtility.DisplayDialog("Sierpień 80", "Budowanie nie powiodło się.\n\n" + summary, "OK");
+            }
+            else if (!xrReadyAtBuild)
+            {
+                EditorUtility.DisplayDialog("Sierpień 80", XRWarning + "\n\n" + summary, "OK");
             }
         }
 
@@ -331,6 +339,11 @@ namespace Sierpien80.EditorTools
                 AssetDatabase.Refresh();
                 ready = Configure(out note);
                 text.Append(note);
+            }
+            xrReadyAtBuild = ready;
+            if (!ready)
+            {
+                text.AppendLine(XRWarning);
             }
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             {
