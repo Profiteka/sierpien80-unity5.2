@@ -172,6 +172,17 @@ namespace Sierpien80.EditorTools
                 PlayerSettings.colorSpace = ColorSpace.Linear;
                 log.AppendLine("Przestrzeń barw: liniowa.");
             }
+            // Wymagania pakietu OpenXR dla gogli Meta Quest: wejście GameActivity i orientacja pozioma lewa.
+            if (PlayerSettings.Android.applicationEntry != AndroidApplicationEntry.GameActivity)
+            {
+                PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.GameActivity;
+                log.AppendLine("Wejście aplikacji: GameActivity.");
+            }
+            if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
+            {
+                PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+                log.AppendLine("Orientacja: pozioma lewa.");
+            }
             var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             if (apis == null || apis.Length != 1 || apis[0] != GraphicsDeviceType.Vulkan)
             {

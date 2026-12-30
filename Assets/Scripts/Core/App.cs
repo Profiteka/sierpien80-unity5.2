@@ -208,6 +208,89 @@ namespace Sierpien80
             }
         }
 
+        // Płynność jest ważniejsza od szczegółów: gdy gogle nie nadążają z rysowaniem,
+        // jakość obrazu schodzi stopniami (zasięg i kaskady cienia, rozdzielczość, wygładzanie krawędzi).
+        int qualityStep;
+        int qualityFrames;
+        int qualitySlow;
+        float qualityTime;
+        float qualityWait = 6f;
+
+        void TickQuality(float raw)
+        {
+            if (Application.isEditor || qualityStep >= 5)
+            {
+                return;
+            }
+            if (fade > 0.5f || raw <= 0f)
+            {
+                qualityTime = 0f;
+                qualityFrames = 0;
+                qualitySlow = 0;
+                qualityWait = Mathf.Max(qualityWait, 1.5f);
+                return;
+            }
+            if (qualityWait > 0f)
+            {
+                qualityWait -= raw;
+                return;
+            }
+            float hz = Rig.RefreshRate();
+            if (hz < 50f)
+            {
+                hz = 72f;
+            }
+            qualityTime += raw;
+            qualityFrames += 1;
+            if (raw > 1.3f / hz)
+            {
+                qualitySlow += 1;
+            }
+            if (qualityTime < 3f)
+            {
+                return;
+            }
+            bool slow = qualitySlow > qualityFrames * 0.3f;
+            qualityTime = 0f;
+            qualityFrames = 0;
+            qualitySlow = 0;
+            if (!slow)
+            {
+                return;
+            }
+            var asset = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (asset == null)
+            {
+                return;
+            }
+            qualityStep += 1;
+            switch (qualityStep)
+            {
+                case 1:
+                    asset.shadowCascadeCount = 2;
+                    asset.shadowDistance = 110f;
+                    break;
+                case 2:
+                    asset.renderScale = 0.86f;
+                    break;
+                case 3:
+                    asset.msaaSampleCount = 2;
+                    break;
+                case 4:
+                    asset.renderScale = 0.74f;
+                    asset.shadowDistance = 70f;
+                    break;
+                default:
+                    if (Env.Sun != null)
+                    {
+                        Env.Sun.shadows = LightShadows.None;
+                    }
+                    break;
+            }
+            qualityWait = 2f;
+            Debug.Log("Sierpień 80: jakość obrazu obniżona do stopnia " + qualityStep + ".");
+        }
+
         void Update()
         {
             float raw = Time.unscaledDeltaTime;
@@ -226,6 +309,7 @@ namespace Sierpien80
             {
                 Stats.Add(raw);
             }
+            TickQuality(raw);
             if (screen != null)
             {
                 screen.Tick(dt);
