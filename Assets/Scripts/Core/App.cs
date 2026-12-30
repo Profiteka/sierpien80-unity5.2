@@ -89,13 +89,15 @@ namespace Sierpien80
         void Awake()
         {
             I = this;
+            Application.logMessageReceived += OnLog;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
-            Env.Init();
-            Rig.Init();
-            Hands.Init();
-            Ui.Init();
-            Sfx.Init();
+            // Każdy krok startu osobno: usterka jednego (na przykład dźwięku) nie zatrzymuje pozostałych.
+            Step(Rig.Init);
+            Step(Env.Init);
+            Step(Ui.Init);
+            Step(Hands.Init);
+            Step(Sfx.Init);
             UiText = J.Load("Content/interfejs");
 
             var fadeGo = new GameObject("Wygaszenie");
@@ -107,9 +109,96 @@ namespace Sierpien80
             Application.onBeforeRender += OnBeforeRender;
         }
 
+        static void Step(Action init)
+        {
+            try
+            {
+                init();
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+            }
+        }
+
         void OnDestroy()
         {
             Application.onBeforeRender -= OnBeforeRender;
+            Application.logMessageReceived -= OnLog;
+        }
+
+        // Błędy programu są pokazywane w goglach. Bez tego usterka wygląda jak czarny ekran albo zatrzymana scena.
+        static readonly List<string> errors = new List<string>();
+        static bool errorsDirty;
+        Panel errorPanel;
+        bool errorPanelBroken;
+        int tickErrors;
+
+        static void OnLog(string condition, string stack, LogType type)
+        {
+            bool own = type == LogType.Error && condition != null && condition.StartsWith("Sierpień 80:");
+            if ((type != LogType.Exception && !own) || errors.Count >= 3)
+            {
+                return;
+            }
+            string line = condition ?? "";
+            if (line.Length > 150)
+            {
+                line = line.Substring(0, 150);
+            }
+            string where = "";
+            if (!string.IsNullOrEmpty(stack))
+            {
+                string[] rows = stack.Split('\n');
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    if (rows[i].Contains("Sierpien80"))
+                    {
+                        where = rows[i].Trim();
+                        break;
+                    }
+                }
+                if (where.Length > 110)
+                {
+                    where = where.Substring(0, 110);
+                }
+            }
+            string text = where.Length > 0 ? line + " · " + where : line;
+            if (!errors.Contains(text))
+            {
+                errors.Add(text);
+                errorsDirty = true;
+            }
+        }
+
+        void ShowErrors()
+        {
+            errorsDirty = false;
+            try
+            {
+                if (errorPanel != null)
+                {
+                    errorPanel.Destroy();
+                    errorPanel = null;
+                }
+                var p = new Panel(1.05f, true);
+                p.Text("Błąd programu (przepisz albo zrób zdjęcie)", 0.03f, Ui.Accent, Ui.Bold);
+                for (int i = 0; i < errors.Count; i++)
+                {
+                    p.Gap(0.012f);
+                    p.Text(errors[i], 0.021f, Ui.Cream);
+                }
+                p.Finish();
+                Vector3 pos = Rig.Head.position + Rig.FlatForward() * 1.25f - Vector3.up * 0.5f;
+                p.Face(pos, Rig.Head.position);
+                p.Root.SetParent(Rig.Root, true);
+                errorPanel = p;
+            }
+            catch (Exception)
+            {
+                // Sam opis błędu nie może wywołać kolejnych błędów.
+                errorPanelBroken = true;
+            }
         }
 
         static void OnBeforeRender()
@@ -126,9 +215,16 @@ namespace Sierpien80
         {
             FadeThrough(() =>
             {
-                if (screen != null)
+                try
                 {
-                    screen.Exit();
+                    if (screen != null)
+                    {
+                        screen.Exit();
+                    }
+                }
+                catch (Exception error)
+                {
+                    Debug.LogException(error);
                 }
                 CloseAbort();
                 Narrator.Clear();
@@ -136,9 +232,18 @@ namespace Sierpien80
                 Sfx.StopLoops(0.3f);
                 Env.SetLamps(null, null);
                 Rig.Root.SetParent(null, false);
-                screen = next();
+                tickErrors = 0;
                 Stats.Reset();
-                screen.Enter();
+                try
+                {
+                    screen = next();
+                    screen.Enter();
+                }
+                catch (Exception error)
+                {
+                    // Usterka przy budowie sceny nie może zostawić czarnego ekranu: obraz wraca, a opis błędu jest widoczny.
+                    Debug.LogException(error);
+                }
             });
         }
 
@@ -312,7 +417,22 @@ namespace Sierpien80
             TickQuality(raw);
             if (screen != null)
             {
-                screen.Tick(dt);
+                try
+                {
+                    screen.Tick(dt);
+                }
+                catch (Exception error)
+                {
+                    tickErrors += 1;
+                    if (tickErrors <= 3)
+                    {
+                        Debug.LogException(error);
+                    }
+                }
+            }
+            if (errorsDirty && !errorPanelBroken)
+            {
+                ShowErrors();
             }
             TickAbort(dt);
             Narrator.Tick(dt);
@@ -327,7 +447,14 @@ namespace Sierpien80
                 Action a = onBlack;
                 onBlack = null;
                 fadeTarget = 0f;
-                a();
+                try
+                {
+                    a();
+                }
+                catch (Exception error)
+                {
+                    Debug.LogException(error);
+                }
             }
             else if (fade >= 1f && onBlack == null)
             {
