@@ -148,6 +148,12 @@ namespace Sierpien80
             target[4] = Mathf.Min(1f, others * 1.05f);
         }
 
+        // Kąty zgięcia stawów (otwarta dłoń i pięść) trzymane na stałe, żeby ruch palców nie zużywał pamięci w każdej klatce.
+        static readonly float[] ThumbOpen = { 4f, 8f, 6f };
+        static readonly float[] ThumbFist = { 34f, 38f, 46f };
+        static readonly float[] FingerOpen = { 10f, 14f, 9f };
+        static readonly float[] FingerFist = { 78f, 96f, 58f };
+
         void Apply()
         {
             for (int f = 0; f < 5; f++)
@@ -158,9 +164,7 @@ namespace Sierpien80
                     Transform t = joints[f][j];
                     if (f == 0)
                     {
-                        float[] open = { 4f, 8f, 6f };
-                        float[] fist = { 34f, 38f, 46f };
-                        float a = Mathf.Lerp(open[j], fist[j], c);
+                        float a = Mathf.Lerp(ThumbOpen[j], ThumbFist[j], c);
                         Quaternion flex = Quaternion.Euler(0f, a, 0f);
                         if (j == 0)
                         {
@@ -177,9 +181,7 @@ namespace Sierpien80
                     }
                     else
                     {
-                        float[] open = { 10f, 14f, 9f };
-                        float[] fist = { 78f, 96f, 58f };
-                        float a = Mathf.Lerp(open[j], fist[j], c);
+                        float a = Mathf.Lerp(FingerOpen[j], FingerFist[j], c);
                         Quaternion flex = Quaternion.Euler(0f, -a, 0f);
                         t.localRotation = j == 0 ? Quaternion.Euler(Splay[f], 0f, 0f) * flex : flex;
                     }

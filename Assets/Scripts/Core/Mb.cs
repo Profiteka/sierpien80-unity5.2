@@ -9,14 +9,14 @@ namespace Sierpien80
 {
     public sealed class Mb
     {
-        public readonly List<Vector3> V = new List<Vector3>(8192);
-        public readonly List<Vector3> N = new List<Vector3>(8192);
-        public readonly List<Vector4> T = new List<Vector4>(8192);
-        public readonly List<Color> C = new List<Color>(8192);
-        public readonly List<Vector2> U = new List<Vector2>(8192);
-        public readonly List<Vector2> U2 = new List<Vector2>(8192);
+        public readonly List<Vector3> V = new List<Vector3>(1024);
+        public readonly List<Vector3> N = new List<Vector3>(1024);
+        public readonly List<Vector4> T = new List<Vector4>(1024);
+        public readonly List<Color> C = new List<Color>(1024);
+        public readonly List<Vector2> U = new List<Vector2>(1024);
+        public readonly List<Vector2> U2 = new List<Vector2>(1024);
         public readonly List<Vector4> U3 = new List<Vector4>();
-        public readonly List<int> I = new List<int>(16384);
+        public readonly List<int> I = new List<int>(2048);
 
         public Matrix4x4 M = Matrix4x4.identity;
         public Color Col = Color.white;

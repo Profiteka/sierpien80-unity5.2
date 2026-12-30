@@ -43,6 +43,17 @@ namespace Sierpien80
             return distant[kind];
         }
 
+        /// <summary>Buduje z góry wszystkie siatki postaci, żeby nie powstawały w trakcie sceny.</summary>
+        public static void Prewarm()
+        {
+            for (int kind = 0; kind < FigureKind.Count; kind++)
+            {
+                Get(kind, false);
+                Get(kind, true);
+                GetDistant(kind);
+            }
+        }
+
         static void Limb(Mb mb, float id, float along, float slot)
         {
             mb.Limb = new Vector4(id, along, slot, 0f);

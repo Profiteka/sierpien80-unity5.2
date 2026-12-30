@@ -129,6 +129,18 @@ namespace Sierpien80
             readyPanel = SceneKit.ReadyPanel(ui["gotowosc"], cabin.TransformPoint(new Vector3(0f, 1.12f, 1.15f)), cabin);
 
             Sfx.Loop("pomruk", Sfx.WorkHum(), 0.5f, 2f);
+
+            // Dźwięki i siatki postaci potrzebne dopiero w trakcie sceny powstają już teraz, przy wygaszonym obrazie.
+            // Inaczej ich przygotowanie zatrzymałoby obraz na chwilę w momencie syreny i wyjścia ludzi.
+            Sfx.Amplified("Audio/Tlo/gwar-tlumu", 6f);
+            Sfx.Amplified("Audio/Tlo/kroki-tlumu", 2.5f);
+            Sfx.Siren(7f);
+            Sfx.Grind();
+            for (int i = 0; i < 3; i++)
+            {
+                Sfx.Clang(i);
+            }
+            Figures.Prewarm();
         }
 
         public void Exit()

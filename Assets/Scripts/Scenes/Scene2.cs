@@ -120,6 +120,8 @@ namespace Sierpien80
             megClip = Sfx.Amplified("Audio/Tlo/megafon-bez-slow", 0.65f);
             megPos = new Vector3(snd["megafon_w_tle_skad"]["x"].F, 5f, -snd["megafon_w_tle_skad"]["z"].F);
             megTimer = Rnd(snd["megafon_w_tle_pierwszy_po_s"][0].F, snd["megafon_w_tle_pierwszy_po_s"][1].F);
+            // Siatki postaci powstają przy wygaszonym obrazie, nie w pierwszej widocznej klatce.
+            Figures.Prewarm();
         }
 
         public void Exit()
