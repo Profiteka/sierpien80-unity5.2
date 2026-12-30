@@ -1003,6 +1003,8 @@ namespace Sierpien80
                         GoStage("S2-5", Vector3.zero, 0f, () =>
                         {
                             Narrator.PlaceFn = PlaceOnSquare;
+                            // Ostatni napis lektora znika przy wygaszonym obrazie, zanim pojawi się plansza końcowa.
+                            Narrator.Clear();
                             board = SceneKit.EndBoard(scene, ui["pomiar"].S,
                                 () => App.I.Go(() => new Scene2()),
                                 () => App.I.Go(() => new StartScreen()));
