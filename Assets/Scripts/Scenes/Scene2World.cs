@@ -101,7 +101,7 @@ namespace Sierpien80
                     ground.Quad(new Vector3(xs[i], 0f, zs[j]), new Vector3(xs[i], 0f, zs[j + 1]), new Vector3(xs[i + 1], 0f, zs[j + 1]), new Vector3(xs[i + 1], 0f, zs[j]));
                 }
             }
-            ground.ToObject("Plac", Env.Surface, root.transform, false);
+            ground.ToChunks("Plac", Env.Surface, root.transform, false, 40f);
 
             var mb = new Mb();
 
@@ -416,7 +416,7 @@ namespace Sierpien80
             Scene1.Hall(mb, new Vector3(31f, 0f, 52f), 34f, 60f, 12f, 0f, 0x76503d, rng, true);
             Scene1.Hall(mb, new Vector3(-4f, 0f, 118f), 60f, 40f, 14f, 90f, 0x6b4a3c, rng, true);
             mb.GroundAo(0, 0f, 0.9f, 0.3f);
-            mb.ToObject("Brama i zabudowa", Env.Surface, root.transform, false);
+            mb.ToChunks("Brama i zabudowa", Env.Surface, root.transform, false, 30f);
 
             var far = new Mb();
             Scene1.BuildOtherCrane(far, -34f, 108f, 150f, 28f, 0x4c5648);
@@ -451,7 +451,7 @@ namespace Sierpien80
             }
             far.Mat(L.Ground, 0x34322c);
             far.Quad(new Vector3(-900f, -0.04f, -900f), new Vector3(-900f, -0.04f, 900f), new Vector3(900f, -0.04f, 900f), new Vector3(900f, -0.04f, -900f));
-            far.ToObject("Dalsza zabudowa", Env.Surface, root.transform, false);
+            far.ToChunks("Dalsza zabudowa", Env.Surface, root.transform, false, 120f);
         }
 
         /// <summary>Miękkie ciemne plamy pod stojącymi postaciami (kontakt z nawierzchnią bez mapy cieni).</summary>

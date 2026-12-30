@@ -316,6 +316,13 @@ namespace Sierpien80
         // Płynność jest ważniejsza od szczegółów: gdy gogle nie nadążają z rysowaniem,
         // jakość obrazu schodzi stopniami (zasięg i kaskady cienia, rozdzielczość, wygładzanie krawędzi).
         int qualityStep;
+
+        /// <summary>Ile razy aplikacja obniżyła jakość obrazu, żeby utrzymać płynność (0–5).</summary>
+        public int QualityStep
+        {
+            get { return qualityStep; }
+        }
+
         int qualityFrames;
         int qualitySlow;
         float qualityTime;
@@ -533,7 +540,7 @@ namespace Sierpien80
                     .Replace("{srednio}", avg.ToString("0.0").Replace('.', ','))
                     .Replace("{najgorsze}", low.ToString("0.0").Replace('.', ','))
                     .Replace("{hz}", hz > 1f ? Mathf.RoundToInt(hz) + " Hz" : App.UiText["odswiezanie"]["nieznane"].S)
-                    .Replace("{rysowanie}", Mathf.RoundToInt(Rig.Cam.farClipPlane) + " m");
+                    .Replace("{rysowanie}", Mathf.RoundToInt(Rig.Cam.farClipPlane) + " m · obniżenia jakości: " + App.I.QualityStep);
                 p.Text(line, 0.024f, Ui.Dim);
             }
             string forwardLabel = "Dalej";

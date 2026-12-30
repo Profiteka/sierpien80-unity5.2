@@ -616,6 +616,68 @@ namespace Sierpien80
             return go;
         }
 
+        /// <summary>
+        /// Dzieli siatkę na części według kratki w poziomie. Każda część jest osobnym obiektem,
+        /// więc kamera i mapa cieni pomijają te, których nie widać.
+        /// </summary>
+        public GameObject ToChunks(string name, Material material, Transform parent, bool shadows, float cell)
+        {
+            var holder = new GameObject(name);
+            if (parent != null)
+            {
+                holder.transform.SetParent(parent, false);
+            }
+            var groups = new Dictionary<long, List<int>>();
+            for (int t = 0; t + 2 < I.Count; t += 3)
+            {
+                Vector3 c = (V[I[t]] + V[I[t + 1]] + V[I[t + 2]]) / 3f;
+                long key = (long)Mathf.FloorToInt(c.x / cell) * 1000003L + Mathf.FloorToInt(c.z / cell);
+                List<int> list;
+                if (!groups.TryGetValue(key, out list))
+                {
+                    list = new List<int>();
+                    groups[key] = list;
+                }
+                list.Add(t);
+            }
+            var stamp = new int[V.Count];
+            var remap = new int[V.Count];
+            int pass = 0;
+            foreach (var pair in groups)
+            {
+                pass++;
+                var part = new Mb();
+                part.Figure = Figure;
+                List<int> tris = pair.Value;
+                for (int k = 0; k < tris.Count; k++)
+                {
+                    int t = tris[k];
+                    for (int e = 0; e < 3; e++)
+                    {
+                        int vi = I[t + e];
+                        if (stamp[vi] != pass)
+                        {
+                            stamp[vi] = pass;
+                            remap[vi] = part.V.Count;
+                            part.V.Add(V[vi]);
+                            part.N.Add(N[vi]);
+                            part.T.Add(T[vi]);
+                            part.C.Add(C[vi]);
+                            part.U.Add(U[vi]);
+                            part.U2.Add(U2[vi]);
+                            if (Figure)
+                            {
+                                part.U3.Add(U3[vi]);
+                            }
+                        }
+                        part.I.Add(remap[vi]);
+                    }
+                }
+                part.ToObject(name, material, holder.transform, shadows);
+            }
+            return holder;
+        }
+
         public void Clear()
         {
             V.Clear();

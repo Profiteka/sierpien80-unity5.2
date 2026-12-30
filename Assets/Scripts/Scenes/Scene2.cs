@@ -161,6 +161,7 @@ namespace Sierpien80
             near.Shadows = false;
             farCrowd = new Crowd(total + 16, true);
             farCrowd.Shadows = false;
+            farCrowd.DistantFrom = 24f;
             var all = new List<Vector3>();
             float women = t["udzial_kobiet"].F;
             Func<bool, int> pick = w => w

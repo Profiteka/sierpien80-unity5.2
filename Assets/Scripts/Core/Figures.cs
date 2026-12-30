@@ -21,15 +21,26 @@ namespace Sierpien80
     {
         static readonly Mesh[] near = new Mesh[FigureKind.Count];
         static readonly Mesh[] far = new Mesh[FigureKind.Count];
+        static readonly Mesh[] distant = new Mesh[FigureKind.Count];
 
         public static Mesh Get(int kind, bool lowDetail)
         {
             Mesh[] set = lowDetail ? far : near;
             if (set[kind] == null)
             {
-                set[kind] = Build(kind, lowDetail);
+                set[kind] = Build(kind, lowDetail ? 1 : 0);
             }
             return set[kind];
+        }
+
+        /// <summary>Sylwetka z około stu trójkątów: dla postaci tak dalekich, że zajmują kilkanaście pikseli.</summary>
+        public static Mesh GetDistant(int kind)
+        {
+            if (distant[kind] == null)
+            {
+                distant[kind] = Build(kind, 2);
+            }
+            return distant[kind];
         }
 
         static void Limb(Mb mb, float id, float along, float slot)
@@ -37,8 +48,10 @@ namespace Sierpien80
             mb.Limb = new Vector4(id, along, slot, 0f);
         }
 
-        static Mesh Build(int kind, bool low)
+        static Mesh Build(int kind, int detail)
         {
+            bool low = detail > 0;
+            bool sil = detail > 1;
             var mb = new Mb();
             mb.Figure = true;
             int seg = low ? 5 : 8;
@@ -54,6 +67,13 @@ namespace Sierpien80
                 float id = side < 0 ? 3f : 4f;
                 float x = side * 0.09f;
                 mb.Mat(L.Fabric, white);
+                if (sil)
+                {
+                    // Sylwetka: noga jako jeden graniastosłup.
+                    Limb(mb, id, 0.25f, 2f);
+                    mb.Cyl(new Vector3(x, 0.95f, 0f), new Vector3(x, 0.02f, 0.01f), 0.08f, 0.055f, 4, false);
+                    continue;
+                }
                 Limb(mb, id, 0.25f, 2f);
                 mb.Capsule(new Vector3(x, 0.93f, 0f), new Vector3(x, 0.5f, 0f), 0.078f, 0.06f, seg, cap);
                 Limb(mb, id, 0.75f, 2f);
@@ -74,7 +94,7 @@ namespace Sierpien80
             mb.Mat(L.Fabric, white);
             Limb(mb, 0f, 0f, 1f);
             var rings = new List<Vector3[]>();
-            int rs = low ? 6 : 10;
+            int rs = sil ? 4 : (low ? 6 : 10);
             if (woman)
             {
                 rings.Add(Mb.Ellipse(new Vector3(0f, 0.5f, 0f), 0.19f, 0.15f, rs));
@@ -104,6 +124,12 @@ namespace Sierpien80
             {
                 float id = side < 0 ? 1f : 2f;
                 mb.Mat(L.Fabric, white);
+                if (sil)
+                {
+                    Limb(mb, id, 0.25f, 1f);
+                    mb.Cyl(new Vector3(side * 0.215f, 1.45f, 0f), new Vector3(side * 0.24f, 0.86f, 0.02f), 0.055f, 0.04f, 4, false);
+                    continue;
+                }
                 Limb(mb, id, 0.25f, 1f);
                 mb.Capsule(new Vector3(side * 0.215f, 1.43f, 0f), new Vector3(side * 0.235f, 1.16f, 0f), 0.056f, 0.046f, seg, cap);
                 Limb(mb, id, 0.75f, 1f);
@@ -116,10 +142,36 @@ namespace Sierpien80
             // Szyja i głowa bez rysów twarzy.
             mb.Mat(L.Skin, shade);
             Limb(mb, 0f, 0f, 3f);
-            mb.Cyl(new Vector3(0f, 1.46f, 0f), new Vector3(0f, 1.57f, 0.005f), 0.05f, 0.048f, low ? 5 : 8, false);
+            if (!sil)
+            {
+                mb.Cyl(new Vector3(0f, 1.46f, 0f), new Vector3(0f, 1.57f, 0.005f), 0.05f, 0.048f, low ? 5 : 8, false);
+            }
             mb.Mat(L.Skin, white);
             Vector3 head = new Vector3(0f, 1.665f, 0.012f);
-            mb.Sphere(head, new Vector3(0.086f, 0.112f, 0.1f), low ? 6 : 12, low ? 4 : 7);
+            mb.Sphere(head, new Vector3(0.086f, sil ? 0.13f : 0.112f, 0.1f), sil ? 5 : (low ? 6 : 12), sil ? 3 : (low ? 4 : 7));
+            if (sil)
+            {
+                // Sylwetka: nakrycie głowy albo włosy jako jedna czasza.
+                if (worker)
+                {
+                    mb.Mat(L.Smooth, kind == FigureKind.WorkerYellow ? Mb.Hex(0xc9a227) : Mb.Hex(0xd8d4c8));
+                    Limb(mb, 0f, 0f, 0f);
+                    mb.Sphere(head + new Vector3(0f, 0.03f, -0.004f), new Vector3(0.11f, 0.1f, 0.12f), 5, 2, 0f, 1f);
+                }
+                else if (kind == FigureKind.ManCap)
+                {
+                    mb.Mat(L.Fabric, Mb.Hex(0x3b3833));
+                    Limb(mb, 0f, 0f, 0f);
+                    mb.Sphere(head + new Vector3(0f, 0.04f, 0f), new Vector3(0.105f, 0.07f, 0.118f), 5, 2, -0.2f, 1f);
+                }
+                else
+                {
+                    mb.Mat(L.Fabric, white);
+                    Limb(mb, 0f, 0f, kind == FigureKind.WomanScarf ? 2f : 4f);
+                    mb.Sphere(head + new Vector3(0f, 0.01f, -0.018f), new Vector3(0.096f, 0.118f, 0.106f), 5, 3, woman ? -0.7f : -0.25f, 1f);
+                }
+                return mb.ToMesh("Postać " + kind + " (sylwetka)");
+            }
 
             if (worker)
             {
@@ -173,6 +225,9 @@ namespace Sierpien80
         public readonly Vector4[] Anim;
         public bool LowDetail;
         public bool Shadows = true;
+
+        /// <summary>Odległość od patrzącego, za którą postać jest rysowana jako sylwetka (0: nigdy).</summary>
+        public float DistantFrom;
 
         static readonly Matrix4x4[] matrices = new Matrix4x4[1023];
         static readonly Vector4[] bufA = new Vector4[1023];
@@ -236,8 +291,13 @@ namespace Sierpien80
             {
                 block = new MaterialPropertyBlock();
             }
-            for (int kind = 0; kind < FigureKind.Count; kind++)
+            Vector3 eye = Rig.Head != null ? Rig.Head.position : Vector3.zero;
+            float limit = DistantFrom > 0f ? DistantFrom * DistantFrom : float.MaxValue;
+            int passes = DistantFrom > 0f ? 2 : 1;
+            for (int step = 0; step < FigureKind.Count * passes; step++)
             {
+                int kind = step % FigureKind.Count;
+                bool distantPass = step >= FigureKind.Count;
                 int n = 0;
                 Mesh mesh = null;
                 for (int i = 0; i < Count; i++)
@@ -246,9 +306,13 @@ namespace Sierpien80
                     {
                         continue;
                     }
+                    if (passes == 2 && ((Pos[i] - eye).sqrMagnitude > limit) != distantPass)
+                    {
+                        continue;
+                    }
                     if (mesh == null)
                     {
-                        mesh = Figures.Get(kind, LowDetail);
+                        mesh = distantPass ? Figures.GetDistant(kind) : Figures.Get(kind, LowDetail);
                     }
                     float h = Height[i];
                     matrices[n] = Matrix4x4.TRS(Pos[i], Quaternion.Euler(0f, Yaw[i], 0f), new Vector3(h, h, h));

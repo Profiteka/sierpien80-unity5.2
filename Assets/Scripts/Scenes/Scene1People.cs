@@ -118,6 +118,7 @@ namespace Sierpien80
         {
             int cap = (int)peopleData["limit_postaci"].Or(520f);
             people = new Crowd(cap, true);
+            people.DistantFrom = 55f;
             pState = new int[cap];
             pTimer = new float[cap];
             pFrom = new Vector3[cap];
@@ -183,6 +184,7 @@ namespace Sierpien80
             int far = sq["ile"].I;
             farCrowd = new Crowd(far, true);
             farCrowd.Shadows = false;
+            farCrowd.DistantFrom = 1f;
             float x0 = sq["x0"].F;
             float x1 = sq["x1"].F;
             float z0 = -sq["z1"].F;

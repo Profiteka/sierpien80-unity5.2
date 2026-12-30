@@ -405,7 +405,7 @@ namespace Sierpien80
                     ground.Quad(new Vector3(x, 0f, z), new Vector3(x, 0f, z + Cell), new Vector3(x1, 0f, z + Cell), new Vector3(x1, 0f, z));
                 }
             }
-            ground.ToObject("Nawierzchnia", Env.Surface, root.transform, false);
+            ground.ToChunks("Nawierzchnia", Env.Surface, root.transform, false, 96f);
 
             var mb = new Mb();
 
@@ -601,7 +601,8 @@ namespace Sierpien80
             // Własny żuraw: brama i wieża (część nieruchoma).
             CraneBase(mb, FloorY, 0x71805f);
             mb.GroundAo(0, 0f, 1.2f, 0.28f);
-            mb.ToObject("Stocznia", Env.Surface, root.transform, true);
+            // Stocznia jest dzielona na części po 48 m: kamera i każda kaskada cienia rysują tylko to, co obejmują.
+            mb.ToChunks("Stocznia", Env.Surface, root.transform, true, 48f);
 
             // Nabrzeże, pirs, statek i dalekie brzegi: osobna siatka z kaustyką i odbiciem w wodzie.
             var shore = new Mb();
@@ -630,13 +631,25 @@ namespace Sierpien80
             BuildOtherCrane(shore, quayX + 590f, -180f, -70f, 30f, 0x6c7460);
             BuildOtherCrane(shore, quayX + 600f, 60f, -110f, 26f, 0x70785e);
             BuildOtherCrane(shore, quayX + 615f, 330f, -60f, 34f, 0x6a725c);
-            var shoreGo = shore.ToObject("Nabrzeże", Env.SurfaceWater, root.transform, true);
+            var shoreGo = shore.ToChunks("Nabrzeże", Env.SurfaceWater, root.transform, false, 160f);
             var mirror = new GameObject("Odbicie w wodzie");
             mirror.transform.SetParent(root.transform, false);
-            mirror.AddComponent<MeshFilter>().sharedMesh = shoreGo.GetComponent<MeshFilter>().sharedMesh;
-            var mmr = mirror.AddComponent<MeshRenderer>();
-            mmr.sharedMaterial = Env.Mirror;
-            mmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (MeshFilter part in shoreGo.GetComponentsInChildren<MeshFilter>())
+            {
+                var reflection = new GameObject("Odbicie");
+                reflection.transform.SetParent(mirror.transform, false);
+                reflection.AddComponent<MeshFilter>().sharedMesh = part.sharedMesh;
+                var mmr = reflection.AddComponent<MeshRenderer>();
+                mmr.sharedMaterial = Env.Mirror;
+                mmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                // Odbicie jest rysowane pod lustrem wody, więc obszar widoczności obejmuje bryłę i jej odbicie.
+                Bounds b = part.sharedMesh.bounds;
+                Vector3 lo = b.min;
+                Vector3 hi = b.max;
+                b.Encapsulate(new Vector3(lo.x, 2f * WaterLevel - hi.y, lo.z));
+                b.Encapsulate(new Vector3(hi.x, 2f * WaterLevel - lo.y, hi.z));
+                mmr.localBounds = b;
+            }
 
             // Miasto za bramą i dalekie zabudowania po lewej.
             var far = new Mb();
@@ -651,7 +664,7 @@ namespace Sierpien80
             far.Quad(new Vector3(-3000f, -0.05f, 420f), new Vector3(-3000f, -0.05f, 3000f), new Vector3(quayX + 400f, -0.05f, 3000f), new Vector3(quayX + 400f, -0.05f, 420f));
             far.Quad(new Vector3(-3000f, -0.05f, -3000f), new Vector3(-3000f, -0.05f, 420f), new Vector3(-420f, -0.05f, 420f), new Vector3(-420f, -0.05f, -3000f));
             far.Quad(new Vector3(-420f, -0.05f, -3000f), new Vector3(-420f, -0.05f, -300f), new Vector3(quayX, -0.05f, -300f), new Vector3(quayX, -0.05f, -3000f));
-            far.ToObject("Dalekie zabudowania", Env.Surface, root.transform, false);
+            far.ToChunks("Dalekie zabudowania", Env.Surface, root.transform, false, 400f);
 
             // Morze.
             var sea = new GameObject("Morze");
